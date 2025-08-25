@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leora - INSIGHTS (Аналитика и рекомендации)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            /* Dark Theme Colors - consistent with PLANNER */
+            --black-pure: #000000;
+            --black-elevated: #0A0A0A;
+            --black-card: #1C1C1E;
+            --gray-primary: #8E8E93;
+            --gray-secondary: #48484A;
+            --gray-tertiary: #3C3C3E;
+            --gray-quaternary: #2C2C2E;
+            --white-5: rgba(255,255,255,0.05);
+            --white-10: rgba(255,255,255,0.10);
+            --white-15: rgba(255,255,255,0.15);
+            --white-20: rgba(255,255,255,0.20);
+            --white-30: rgba(255,255,255,0.30);
+            --white-60: rgba(255,255,255,0.60);
+            --white-90: rgba(255,255,255,0.90);
+            --accent-green: #32D74B;
+            --accent-red: #FF453A;
+            --accent-orange: #FF9F0A;
+            --accent-blue: #007AFF;
+            --accent-purple: #AF52DE;
+            --accent-cyan: #64D2FF;
+            --accent-pink: #FF2D55;
+            --gradient-main: linear-gradient(180deg, #000 0%, #0A0A0A 100%);
+            --gradient-card: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+            --gradient-elevated: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
+            --gradient-premium: linear-gradient(135deg, #AF52DE 0%, #64D2FF 100%);
+            --gradient-insight: linear-gradient(135deg, rgba(175, 82, 222, 0.15) 0%, rgba(100, 210, 255, 0.10) 100%);
+            --gradient-productivity: linear-gradient(135deg, rgba(0, 122, 255, 0.15) 0%, rgba(175, 82, 222, 0.10) 100%);
+            --gradient-finance: linear-gradient(135deg, rgba(255, 159, 10, 0.15) 0%, rgba(255, 45, 85, 0.10) 100%);
+            --gradient-habits: linear-gradient(135deg, rgba(50, 215, 75, 0.15) 0%, rgba(100, 210, 255, 0.10) 100%);
+            --gradient-correlation: linear-gradient(135deg, rgba(255, 69, 58, 0.15) 0%, rgba(255, 159, 10, 0.10) 100%);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            background: var(--gradient-main);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 430px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: var(--black-pure);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            padding: 20px;
+            padding-top: 50px;
+            background: var(--black-elevated);
+            border-bottom: 1px solid var(--white-5);
+            position: relative;
+            z-index: 10;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header-title {
+            font-size: 32px;
+            font-weight: 600;
+            letter-spacing: -1px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .header-action {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: var(--white-10);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .header-action:hover {
+            background: var(--white-20);
+            transform: scale(1.1);
+        }
+
+        /* Date Selector */
+        .date-selector {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: var(--white-5);
+            border-radius: 12px;
+        }
+
+        .date-nav {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--white-10);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .date-nav:hover {
+            background: var(--white-20);
+            transform: scale(1.1);
+        }
+
+        .date-display {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .date-label {
+            font-size: 12px;
+            color: var(--gray-primary);
+            margin-top: 2px;
+        }
+
+        /* Filter Pills */
+        .filter-section {
+            padding: 12px 20px;
+            background: var(--black-elevated);
+            border-bottom: 1px solid var(--white-5);
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .filter-section::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-pill {
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: var(--white-5);
+            color: var(--gray-primary);
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .filter-pill.active {
+            background: var(--gradient-premium);
+            color: white;
+            border-color: var(--white-20);
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            padding: 20px;
+            padding-bottom: 100px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--gray-tertiary) transparent;
+        }
+
+        /* Summary Stats */
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .summary-card {
+            padding: 16px;
+            background: var(--gradient-card);
+            border: 1px solid var(--white-10);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, var(--accent-purple) 0%, transparent 70%);
+            opacity: 0.05;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            color: var(--gray-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .summary-value {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .summary-trend {
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .trend-up {
+            color: var(--accent-green);
+        }
+
+        .trend-down {
+            color: var(--accent-red);
+        }
+
+        .trend-neutral {
+            color: var(--gray-primary);
+        }
+
+        /* Insight Cards */
+        .insights-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .insight-card {
+            background: var(--gradient-card);
+            border: 1px solid var(--white-10);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+            animation: slideInUp 0.4s ease backwards;
+        }
+
+        .insight-card:nth-child(1) { animation-delay: 0.05s; }
+        .insight-card:nth-child(2) { animation-delay: 0.1s; }
+        .insight-card:nth-child(3) { animation-delay: 0.15s; }
+        .insight-card:nth-child(4) { animation-delay: 0.2s; }
+        .insight-card:nth-child(5) { animation-delay: 0.25s; }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .insight-card.productivity {
+            background: var(--gradient-productivity);
+        }
+
+        .insight-card.finance {
+            background: var(--gradient-finance);
+        }
+
+        .insight-card.habits {
+            background: var(--gradient-habits);
+        }
+
+        .insight-card.correlation {
+            background: var(--gradient-correlation);
+        }
+
+        .insight-card.pinned {
+            border-color: var(--accent-purple);
+        }
+
+        .insight-card.pinned::before {
+            content: '📌';
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            font-size: 16px;
+            z-index: 1;
+        }
+
+        .insight-header {
+            padding: 16px;
+            padding-bottom: 0;
+        }
+
+        .insight-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background: var(--white-10);
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .insight-icon {
+            width: 14px;
+            height: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .insight-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .insight-confidence {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--gray-primary);
+        }
+
+        .confidence-bar {
+            width: 60px;
+            height: 4px;
+            background: var(--white-10);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: var(--accent-purple);
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        /* Insight Content */
+        .insight-content {
+            padding: 16px;
+        }
+
+        .insight-metric {
+            font-size: 32px;
+            font-weight: 300;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+
+        .insight-description {
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--white-90);
+            margin-bottom: 16px;
+        }
+
+        /* Mini Charts */
+        .insight-chart {
+            height: 80px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            padding: 8px;
+            background: var(--white-5);
+            border-radius: 12px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: var(--white-20);
+            border-radius: 4px 4px 0 0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .chart-bar.highlight {
+            background: var(--gradient-premium);
+        }
+
+        .chart-bar:hover {
+            opacity: 0.8;
+        }
+
+        .chart-bar-label {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            color: var(--gray-primary);
+            white-space: nowrap;
+        }
+
+        /* Insight Actions */
+        .insight-actions {
+            padding: 0 16px 16px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .insight-action {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .insight-action.primary {
+            background: var(--gradient-premium);
+            color: white;
+        }
+
+        .insight-action.secondary {
+            background: var(--white-10);
+            color: var(--white-90);
+            border-color: var(--white-20);
+        }
+
+        .insight-action:hover {
+            transform: scale(1.05);
+            opacity: 0.9;
+        }
+
+        .insight-action:active {
+            transform: scale(0.98);
+        }
+
+        /* Comparison Chart */
+        .comparison-container {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .comparison-side {
+            flex: 1;
+            text-align: center;
+        }
+
+        .comparison-label {
+            font-size: 11px;
+            color: var(--gray-primary);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .comparison-value {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .comparison-vs {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: var(--white-10);
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray-primary);
+            align-self: center;
+        }
+
+        /* Heatmap */
+        .heatmap-container {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin-bottom: 16px;
+        }
+
+        .heatmap-cell {
+            aspect-ratio: 1;
+            border-radius: 6px;
+            background: var(--white-5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .heatmap-cell.low {
+            background: rgba(50, 215, 75, 0.2);
+            color: var(--accent-green);
+        }
+
+        .heatmap-cell.medium {
+            background: rgba(255, 159, 10, 0.3);
+            color: var(--accent-orange);
+        }
+
+        .heatmap-cell.high {
+            background: rgba(255, 69, 58, 0.4);
+            color: var(--accent-red);
+        }
+
+        .heatmap-cell:hover {
+            transform: scale(1.2);
+            z-index: 1;
+        }
+
+        /* Donut Chart */
+        .donut-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 16px;
+        }
+
+        .donut-chart {
+            width: 100px;
+            height: 100px;
+            position: relative;
+        }
+
+        .donut-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .donut-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .donut-value {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .donut-label {
+            font-size: 10px;
+            color: var(--gray-primary);
+        }
+
+        .donut-legend {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 4px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            padding: 60px 40px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            border-radius: 24px;
+            background: var(--gradient-card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            opacity: 0.5;
+        }
+
+        .empty-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .empty-description {
+            font-size: 14px;
+            color: var(--gray-primary);
+            line-height: 1.5;
+        }
+
+        /* Undo Banner */
+        .undo-banner {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 20px;
+            background: var(--black-card);
+            border: 1px solid var(--white-20);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 100;
+            animation: slideUp 0.3s ease;
+            backdrop-filter: blur(10px);
+            max-width: 350px;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translate(-50%, 100px);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, 0);
+                opacity: 1;
+            }
+        }
+
+        .undo-text {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .undo-action {
+            padding: 6px 12px;
+            background: var(--white-20);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .undo-action:hover {
+            background: var(--white-30);
+        }
+
+        /* Tab Bar */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(180deg, transparent 0%, var(--black-pure) 30%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--white-5);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 90;
+        }
+
+        .tab-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--gradient-card);
+            opacity: 0.5;
+            z-index: -1;
+        }
+
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 8px;
+            border-radius: 12px;
+        }
+
+        .tab-item.active {
+            transform: scale(1.1);
+        }
+
+        .tab-icon {
+            width: 24px;
+            height: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-item.active .tab-icon {
+            filter: drop-shadow(0 0 8px currentColor);
+        }
+
+        .tab-label {
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-item:not(.active) {
+            opacity: 0.5;
+        }
+
+        .tab-item.active {
+            color: var(--accent-purple);
+        }
+
+        /* Scrollbar */
+        .content-area::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .content-area::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .content-area::-webkit-scrollbar-thumb {
+            background: var(--gray-tertiary);
+            border-radius: 2px;
+        }
+
+        .content-area::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-top">
+                <h1 class="header-title">Инсайты</h1>
+                <div class="header-actions">
+                    <div class="header-action">🔄</div>
+                    <div class="header-action">📤</div>
+                </div>
+            </div>
+            
+            <!-- Date Selector -->
+            <div class="date-selector">
+                <div class="date-nav">←</div>
+                <div>
+                    <div class="date-display">25 августа, Понедельник</div>
+                    <div class="date-label">7 новых инсайтов</div>
+                </div>
+                <div class="date-nav">→</div>
+            </div>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="filter-section">
+            <div class="filter-pill active">Все</div>
+            <div class="filter-pill">Продуктивность</div>
+            <div class="filter-pill">Финансы</div>
+            <div class="filter-pill">Привычки</div>
+            <div class="filter-pill">Корреляции</div>
+            <div class="filter-pill">Закреплённые</div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <!-- Summary Stats -->
+            <div class="summary-stats">
+                <div class="summary-card">
+                    <div class="summary-label">Применено инсайтов</div>
+                    <div class="summary-value">24</div>
+                    <div class="summary-trend trend-up">
+                        <span>↑</span> +8 за неделю
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Улучшение KPI</div>
+                    <div class="summary-value">+18%</div>
+                    <div class="summary-trend trend-up">
+                        <span>↑</span> растёт стабильно
+                    </div>
+                </div>
+            </div>
+
+            <!-- Insights Container -->
+            <div class="insights-container">
+                
+                <!-- Productivity Insight -->
+                <div class="insight-card productivity pinned">
+                    <div class="insight-header">
+                        <div class="insight-badge">
+                            <span class="insight-icon">🎯</span>
+                            <span>ПРОДУКТИВНОСТЬ</span>
+                        </div>
+                        <div class="insight-title">Ваш пик продуктивности — с 10:00 до 12:00</div>
+                        <div class="insight-confidence">
+                            <span>Уверенность</span>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: 87%"></div>
+                            </div>
+                            <span>87%</span>
+                        </div>
+                    </div>
+                    <div class="insight-content">
+                        <div class="insight-chart">
+                            <div class="chart-bar" style="height: 40%"></div>
+                            <div class="chart-bar" style="height: 50%"></div>
+                            <div class="chart-bar" style="height: 60%"></div>
+                            <div class="chart-bar highlight" style="height: 95%"></div>
+                            <div class="chart-bar highlight" style="height: 100%"></div>
+                            <div class="chart-bar" style="height: 70%"></div>
+                            <div class="chart-bar" style="height: 60%"></div>
+                            <div class="chart-bar" style="height: 55%"></div>
+                            <div class="chart-bar" style="height: 45%"></div>
+                            <div class="chart-bar" style="height: 30%"></div>
+                        </div>
+                        <div class="insight-description">
+                            За последние 30 дней вы выполняете на 45% больше задач в это время. Средняя скорость работы выше на 2.3x по сравнению с вечерними часами.
+                        </div>
+                    </div>
+                    <div class="insight-actions">
+                        <button class="insight-action primary">Перенести сложные задачи</button>
+                        <button class="insight-action secondary">Детали</button>
+                    </div>
+                </div>
+
+                <!-- Finance Insight -->
+                <div class="insight-card finance">
+                    <div class="insight-header">
+                        <div class="insight-badge">
+                            <span class="insight-icon">💰</span>
+                            <span>ФИНАНСЫ</span>
+                        </div>
+                        <div class="insight-title">Пятницы дороже на 38% чем другие дни</div>
+                        <div class="insight-confidence">
+                            <span>Уверенность</span>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: 92%"></div>
+                            </div>
+                            <span>92%</span>
+                        </div>
+                    </div>
+                    <div class="insight-content">
+                        <div class="comparison-container">
+                            <div class="comparison-side">
+                                <div class="comparison-label">Пятница</div>
+                                <div class="comparison-value">2,900₽</div>
+                            </div>
+                            <div class="comparison-vs">vs</div>
+                            <div class="comparison-side">
+                                <div class="comparison-label">Другие дни</div>
+                                <div class="comparison-value">2,100₽</div>
+                            </div>
+                        </div>
+                        <div class="insight-description">
+                            Основные категории перерасхода: Развлечения (+450₽), Рестораны (+250₽), Транспорт (+100₽). Рекомендую установить отдельный лимит на пятницу.
+                        </div>
+                    </div>
+                    <div class="insight-actions">
+                        <button class="insight-action primary">Установить лимит</button>
+                        <button class="insight-action secondary">История</button>
+                    </div>
+                </div>
+
+                <!-- Correlation Insight -->
+                <div class="insight-card correlation">
+                    <div class="insight-header">
+                        <div class="insight-badge">
+                            <span class="insight-icon">🔗</span>
+                            <span>КОРРЕЛЯЦИЯ</span>
+                        </div>
+                        <div class="insight-title">Фокус-сессии утром повышают выполнение задач на 67%</div>
+                        <div class="insight-confidence">
+                            <span>Уверенность</span>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: 78%"></div>
+                            </div>
+                            <span>78%</span>
+                        </div>
+                    </div>
+                    <div class="insight-content">
+                        <div class="donut-container">
+                            <div class="donut-chart">
+                                <svg class="donut-svg">
+                                    <circle cx="50" cy="50" r="40" fill="none" stroke="var(--white-10)" stroke-width="8"/>
+                                    <circle cx="50" cy="50" r="40" fill="none" stroke="url(#gradient)" stroke-width="8" stroke-dasharray="167 251" stroke-linecap="round"/>
+                                    <defs>
+                                        <linearGradient id="gradient">
+                                            <stop offset="0%" stop-color="#AF52DE"/>
+                                            <stop offset="100%" stop-color="#64D2FF"/>
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                                <div class="donut-center">
+                                    <div class="donut-value">67%</div>
+                                    <div class="donut-label">выше</div>
+                                </div>
+                            </div>
+                            <div class="donut-legend">
+                                <div class="legend-item">
+                                    <span class="legend-dot" style="background: var(--accent-purple)"></span>
+                                    <span>С утренним фокусом: 8.4 задачи</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-dot" style="background: var(--gray-secondary)"></span>
+                                    <span>Без фокуса: 5.0 задач</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="insight-description">
+                            Дни, начатые с 25-минутной фокус-сессии до 10:00, показывают значительно лучшие результаты. Средний темп выполнения сохраняется выше весь день.
+                        </div>
+                    </div>
+                    <div class="insight-actions">
+                        <button class="insight-action primary">Добавить утренний фокус</button>
+                        <button class="insight-action secondary">Анализ</button>
+                    </div>
+                </div>
+
+                <!-- Habits Insight -->
+                <div class="insight-card habits">
+                    <div class="insight-header">
+                        <div class="insight-badge">
+                            <span class="insight-icon">✅</span>
+                            <span>ПРИВЫЧКИ</span>
+                        </div>
+                        <div class="insight-title">Привычка "Медитация" — ваш keystone habit</div>
+                        <div class="insight-confidence">
+                            <span>Уверенность</span>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: 85%"></div>
+                            </div>
+                            <span>85%</span>
+                        </div>
+                    </div>
+                    <div class="insight-content">
+                        <div class="heatmap-container">
+                            <div class="heatmap-cell high">П</div>
+                            <div class="heatmap-cell high">В</div>
+                            <div class="heatmap-cell high">С</div>
+                            <div class="heatmap-cell medium">Ч</div>
+                            <div class="heatmap-cell high">П</div>
+                            <div class="heatmap-cell low">С</div>
+                            <div class="heatmap-cell high">В</div>
+                            <div class="heatmap-cell high">П</div>
+                            <div class="heatmap-cell high">В</div>
+                            <div class="heatmap-cell high">С</div>
+                            <div class="heatmap-cell high">Ч</div>
+                            <div class="heatmap-cell high">П</div>
+                            <div class="heatmap-cell medium">С</div>
+                            <div class="heatmap-cell high">В</div>
+                        </div>
+                        <div class="insight-description">
+                            Когда вы медитируете утром, вероятность выполнения других привычек повышается на 73%. Это запускает позитивную цепочку: медитация → зарядка → продуктивный день.
+                        </div>
+                    </div>
+                    <div class="insight-actions">
+                        <button class="insight-action primary">Защитить streak</button>
+                        <button class="insight-action secondary">График</button>
+                    </div>
+                </div>
+
+                <!-- Sleep Quality Insight -->
+                <div class="insight-card productivity">
+                    <div class="insight-header">
+                        <div class="insight-badge">
+                            <span class="insight-icon">😴</span>
+                            <span>СОН И ЭНЕРГИЯ</span>
+                        </div>
+                        <div class="insight-title">Задачи после 21:00 снижают качество сна на 23%</div>
+                        <div class="insight-confidence">
+                            <span>Уверенность</span>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: 71%"></div>
+                            </div>
+                            <span>71%</span>
+                        </div>
+                    </div>
+                    <div class="insight-content">
+                        <div class="insight-metric">-1.5 часа</div>
+                        <div class="insight-description">
+                            Среднее время сна в дни с поздними задачами: 6.5ч против обычных 8ч. Apple Health показывает больше пробуждений и меньше глубокого сна. Рекомендую завершать работу до 20:30.
+                        </div>
+                    </div>
+                    <div class="insight-actions">
+                        <button class="insight-action primary">Установить границу</button>
+                        <button class="insight-action secondary">Скрыть</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Undo Banner (hidden by default) -->
+        <div class="undo-banner" id="undoBanner" style="display: none;">
+            <span class="undo-text">Лимит на пятницу установлен: 2,500₽</span>
+            <button class="undo-action" onclick="undoAction()">Отменить</button>
+        </div>
+
+        <!-- Tab Bar -->
+        <div class="tab-bar">
+            <div class="tab-item" onclick="navigateTab('home')">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 12L5 10M5 10L12 3L19 10M5 10V20C5 20.5523 5.44772 21 6 21H9V16C9 15.4477 9.44772 15 10 15H14C14.5523 15 15 15.4477 15 16V21H18C18.5523 21 19 20.5523 19 20V10M19 10L21 12"/>
+                </svg>
+                <span class="tab-label">Главная</span>
+            </div>
+            <div class="tab-item" onclick="navigateTab('finance')">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="6" width="18" height="12" rx="2"/>
+                    <path d="M3 10H21M7 15H7.01M11 15H13"/>
+                </svg>
+                <span class="tab-label">Финансы</span>
+            </div>
+            <div class="tab-item" onclick="navigateTab('planner')">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                    <path d="M16 2V6M8 2V6M3 10H21M8 14H8.01M12 14H12.01M16 14H16.01M8 18H8.01M12 18H12.01M16 18H16.01"/>
+                </svg>
+                <span class="tab-label">Планер</span>
+            </div>
+            <div class="tab-item active" onclick="navigateTab('insights')">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                </svg>
+                <span class="tab-label">Инсайты</span>
+            </div>
+            <div class="tab-item" onclick="navigateTab('more')">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="1"/>
+                    <circle cx="12" cy="5" r="1"/>
+                    <circle cx="12" cy="19" r="1"/>
+                </svg>
+                <span class="tab-label">Ещё</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Filter functionality
+        document.querySelectorAll('.filter-pill').forEach(pill => {
+            pill.addEventListener('click', function() {
+                // Remove active from all
+                document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+                // Add active to clicked
+                this.classList.add('active');
+                
+                // Filter logic would go here
+                const filterType = this.textContent.toLowerCase();
+                console.log('Filter by:', filterType);
+                
+                // Haptic feedback
+                if (navigator.vibrate) {
+                    navigator.vibrate(10);
+                }
+                
+                // In real app, this would filter the insights
+                filterInsights(filterType);
+            });
+        });
+        
+        // Navigate tabs
+        function navigateTab(tabName) {
+            console.log('Navigate to:', tabName);
+            // In real app, this would navigate between screens
+        }
+        
+        // Apply insight action
+        document.querySelectorAll('.insight-action.primary').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Haptic feedback
+                if (navigator.vibrate) {
+                    navigator.vibrate([10, 50, 10]);
+                }
+                
+                // Show undo banner
+                showUndoBanner();
+                
+                // In real app, this would apply the insight
+                const card = this.closest('.insight-card');
+                const title = card.querySelector('.insight-title').textContent;
+                console.log('Applied insight:', title);
+                
+                // Animate the card
+                card.style.animation = 'none';
+                setTimeout(() => {
+                    card.style.animation = 'slideInUp 0.4s ease';
+                }, 10);
+            });
+        });
+        
+        // Show details
+        document.querySelectorAll('.insight-action.secondary').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const card = this.closest('.insight-card');
+                const title = card.querySelector('.insight-title').textContent;
+                console.log('Show details for:', title);
+                
+                // Haptic feedback
+                if (navigator.vibrate) {
+                    navigator.vibrate(10);
+                }
+            });
+        });
+        
+        // Swipe to dismiss/pin (simulated with click for demo)
+        document.querySelectorAll('.insight-card').forEach(card => {
+            let startX = 0;
+            let currentX = 0;
+            let isDragging = false;
+            
+            card.addEventListener('touchstart', function(e) {
+                startX = e.touches[0].clientX;
+                isDragging = true;
+            });
+            
+            card.addEventListener('touchmove', function(e) {
+                if (!isDragging) return;
+                currentX = e.touches[0].clientX;
+                const diff = currentX - startX;
+                
+                // Apply transform for swipe preview
+                if (Math.abs(diff) > 10) {
+                    this.style.transform = `translateX(${diff * 0.3}px)`;
+                    this.style.opacity = 1 - Math.abs(diff) / 300;
+                }
+            });
+            
+            card.addEventListener('touchend', function(e) {
+                isDragging = false;
+                const diff = currentX - startX;
+                
+                if (Math.abs(diff) > 100) {
+                    // Swipe action
+                    if (diff > 0) {
+                        // Swipe right - pin
+                        this.classList.toggle('pinned');
+                        console.log('Pinned insight');
+                    } else {
+                        // Swipe left - dismiss
+                        this.style.transform = 'translateX(-100%)';
+                        this.style.opacity = '0';
+                        setTimeout(() => {
+                            this.style.display = 'none';
+                        }, 300);
+                        console.log('Dismissed insight');
+                    }
+                } else {
+                    // Reset position
+                    this.style.transform = '';
+                    this.style.opacity = '';
+                }
+                
+                // Haptic feedback
+                if (navigator.vibrate && Math.abs(diff) > 100) {
+                    navigator.vibrate(10);
+                }
+            });
+            
+            // Long press to share
+            let pressTimer;
+            card.addEventListener('touchstart', function() {
+                pressTimer = setTimeout(() => {
+                    console.log('Share insight');
+                    if (navigator.vibrate) {
+                        navigator.vibrate(50);
+                    }
+                    // Show share sheet
+                }, 500);
+            });
+            
+            card.addEventListener('touchend', function() {
+                clearTimeout(pressTimer);
+            });
+        });
+        
+        // Undo functionality
+        function showUndoBanner() {
+            const banner = document.getElementById('undoBanner');
+            banner.style.display = 'flex';
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                if (banner.style.display === 'flex') {
+                    banner.style.animation = 'slideUp 0.3s ease reverse';
+                    setTimeout(() => {
+                        banner.style.display = 'none';
+                        banner.style.animation = '';
+                    }, 300);
+                }
+            }, 5000);
+        }
+        
+        function undoAction() {
+            const banner = document.getElementById('undoBanner');
+            banner.style.display = 'none';
+            console.log('Action undone');
+            
+            // Haptic feedback
+            if (navigator.vibrate) {
+                navigator.vibrate(10);
+            }
+        }
+        
+        // Filter insights (mock implementation)
+        function filterInsights(filterType) {
+            const insights = document.querySelectorAll('.insight-card');
+            
+            insights.forEach(card => {
+                if (filterType === 'все') {
+                    card.style.display = 'block';
+                } else if (filterType === 'закреплённые') {
+                    card.style.display = card.classList.contains('pinned') ? 'block' : 'none';
+                } else {
+                    // Filter by category
+                    const badge = card.querySelector('.insight-badge span:last-child').textContent.toLowerCase();
+                    if (badge.includes(filterType) || filterType === 'все') {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                }
+            });
+        }
+        
+        // Date navigation
+        document.querySelectorAll('.date-nav').forEach(nav => {
+            nav.addEventListener('click', function() {
+                const isNext = this.textContent === '→';
+                console.log(isNext ? 'Next day' : 'Previous day');
+                
+                // Haptic feedback
+                if (navigator.vibrate) {
+                    navigator.vibrate(10);
+                }
+                
+                // In real app, this would load insights for different days
+            });
+        });
+        
+        // Refresh insights
+        document.querySelector('.header-action:first-child').addEventListener('click', function() {
+            console.log('Refreshing insights...');
+            
+            // Rotation animation
+            this.style.animation = 'spin 1s ease';
+            setTimeout(() => {
+                this.style.animation = '';
+            }, 1000);
+            
+            // Haptic feedback
+            if (navigator.vibrate) {
+                navigator.vibrate(10);
+            }
+        });
+        
+        // Export insights
+        document.querySelector('.header-action:last-child').addEventListener('click', function() {
+            console.log('Export insights');
+            
+            // Haptic feedback
+            if (navigator.vibrate) {
+                navigator.vibrate(10);
+            }
+        });
+        
+        // Add spin animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes spin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Animate confidence bars on load
+        window.addEventListener('load', () => {
+            const confidenceBars = document.querySelectorAll('.confidence-fill');
+            confidenceBars.forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 300);
+            });
+        });
+        
+        // Animate chart bars on scroll into view
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const bars = entry.target.querySelectorAll('.chart-bar');
+                    bars.forEach((bar, index) => {
+                        setTimeout(() => {
+                            bar.style.animation = 'slideInUp 0.3s ease';
+                        }, index * 50);
+                    });
+                }
+            });
+        });
+        
+        document.querySelectorAll('.insight-chart').forEach(chart => {
+            observer.observe(chart);
+        });
+    </script>
+</body>
+</html>
